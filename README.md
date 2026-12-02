@@ -190,13 +190,18 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 
 ### Layer3 Switch Vlan Config
 
-| Command                                       | Description                                |
-|:----------------------------------------------|:-------------------------------------------|
-| (config)# interface vlan 23                   | enter interface config mode                |
-| (config-if)# ip address 1.2.3.4 255.255.255.0 | set device ip in vlan 23                   |
-| (config-if)# no shutdown                      | virtual interfaces are disabled by default |
-| (config-if)# int g                            |                                            |
-| (config)# no vlan 23                          | delete vlan 23                             |
+| Command                                       | Description                                                                           |
+| :-------------------------------------------- | :------------------------------------------------------------------------------------ |
+| (config)# vlan 23                             | creates the vlan                                                                      |
+| (config)# interface vlan 23                   | enter interface config mode to create svi                                             |
+| (config-if)# ip address 1.2.3.4 255.255.255.0 | set device ip in vlan 23                                                              |
+| (config-if)# no shutdown                      | virtual interfaces are disabled by default                                            |
+| (config)# int g                               | to configure vlan access explicitly since<br>they can be switched port or routed port |
+| (config-if)# switchport mode access           |                                                                                       |
+| (config-if)# switchport access vlan 23        |                                                                                       |
+| (config-if)# no switchport                    | to create a router port on l3 switch <br>(l3 device - l3 device connection)           |
+| (config)# no vlan 23                          | delete vlan 23                                                                        |
+| (config)# ip routing                          | enable routing (key step)                                                             |
 
 ### Router (on a Stick) Vlan Config
 
