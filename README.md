@@ -819,18 +819,21 @@ cost = reference bandwidth / interface bandwidth
 
 The default reference bandwith is 100Mbps. Everything faster has a cost of 1.
 
-| Command                                                        | Description                                     |
-|:---------------------------------------------------------------|:------------------------------------------------|
-| (config)# router ospf 1                                        | 1 is the pid, not the area.                     |
-| (config-router)# router-id 1.2.3.4                             | Defaults to highest IPv4 on lo, then other ifs. |
-| (config-router)# network 10.20.30.0 0.0.0.255 area 0           | enable interfaces for ospf with matching IPs    |
-| (config-router)# (no) passive-interface g1/1                   | Stop in- and egress ospf hello packets.         |
-| (config-router)# passive-interface default                     | Mark all ifs passive by default.                |
-| (config-router)# default-information originate (always)        | Advertise default routes into a normal area     |
-| (config-router)# auto-cost reference-bandwidth <refbw in Mb/s> | Change reference bandwidth speed                |
-| (config-if)# ip ospf cost 23                                   | Overwrite interface cost to 23                  |
-| (config-if)# bandwidth <bw in kb/s>                            | Change interface bandwidth                      |
+| Command                                                        | Description                                                              |
+| :------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| (config)# router ospf 1                                        | 1 is the pid, not the area.                                              |
+| (config-router)# router-id 1.2.3.4                             | Defaults to highest IPv4 on lo, then other ifs.                          |
+| (config-router)# network 10.20.30.0 0.0.0.255 area 0           | enable interfaces for ospf with matching IPs                             |
+| (config-router)# (no) passive-interface g1/1                   | Stop in- and egress ospf hello packets.                                  |
+| (config-router)# passive-interface default                     | Mark all ifs passive by default.                                         |
+| (config-router)# default-information originate (always)        | Advertise default routes into a normal area                              |
+| (config-router)# auto-cost reference-bandwidth <refbw in Mb/s> | Change reference bandwidth speed                                         |
+| (config-if)# ip ospf cost 23                                   | Overwrite interface cost to 23                                           |
+| (config-if)# bandwidth <bw in kb/s>                            | Change interface bandwidth                                               |
+| (config-if)# ip ospf hello-interval 1                          | Change the hello interval in seconds                                     |
+| (config-if)# ip ospf dead-interval 4                           | Change the dead-interval in seconds. <br>It should be 4x hello interval. |
 
+If there is any mismatch in hello and dead interval then ospf process will not be able to initiate.
 ### Router Types
 | Term                                     | Definition                                                                       |
 |:-----------------------------------------|:---------------------------------------------------------------------------------|
