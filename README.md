@@ -173,18 +173,20 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 
 ### Layer2 Switch Vlan Config
 
-| Command                                           | Description                                             |
-|:--------------------------------------------------|:--------------------------------------------------------|
-| (config)# [no] vlan 23                            | [delete vlan or] create vlan and enter config-vlan mode |
-| (config-vlan)# name TelephoneSanitizer            | Name this vlan TelephoneSanitizer                       |
-| (config)# int g1/1                                |                                                         |
-| (config-if)# switchport mode access               | Make frames out this port untagged                      |
-| (config-if)# switchport access vlan 23            |                                                         |
-| (config)# int g1/2                                |                                                         |
-| (config-if)# switchport mode trunk                | Make frames out this port tagged by default             |
-| (config-if)# switchport trunk encapsulation dot1q | Sometimes the default is ciscos old isl.                |
-| (config-if)# switchport trunk native vlan 256     | Except for vlan 256, which is still untagged.           |
-| (config-if)# switchport nonegotiate               | Disable DTP                                             |
+| Command                                                           | Description                                                                                 |
+| :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| (config)# [no] vlan 23                                            | [delete vlan or] create vlan and enter config-vlan mode                                     |
+| (config-vlan)# name TelephoneSanitizer                            | Name this vlan TelephoneSanitizer                                                           |
+| (config)# int g1/1                                                |                                                                                             |
+| (config-if)# switchport mode access                               | Make frames out this port untagged                                                          |
+| (config-if)# switchport access vlan 23                            |                                                                                             |
+| (config)# int g1/2                                                |                                                                                             |
+| (config-if)# switchport mode trunk                                | Make frames out this port tagged by default                                                 |
+| (config-if)# switchport trunk encapsulation dot1q                 | Sometimes the default is ciscos old isl.                                                    |
+| (config-if)# switchport trunk native vlan 256                     | Except for vlan 256, which is still untagged.                                               |
+| (config-if)# switchport trunk allowed vlan 256[,257, 257-258]     | Add tagged vlans on trunk interface.<br>Caution: this command overides the previous config. |
+| (config-if)# switchport trunk allowed vlan add 256[,257, 257-258] | append tagged vlans on trunk interface.                                                     |
+| (config-if)# switchport nonegotiate                               | Disable DTP                                                                                 |
 
 ### Layer3 Switch Vlan Config
 
@@ -271,15 +273,15 @@ How to set LACP? TODO:
 Look at modes again
 
 
-| Command                                                       | Description                                    |
-|:--------------------------------------------------------------|:-----------------------------------------------|
-| (config)# interface range g1/1 - 2                            | configure g1/1 and g1/2 at the same time       |
-| (config-if-range)# channel-group 1 mode {auto, desirable}     | Add both interfaces to etherchannel 1 (PAgP)   |
-| (config-if-range)# channel-group 1 mode {active, passive}     | Add both interfaces to etherchannel 1 (LACP)   |
-| (config-if-range)# channel-group 1 mode on                    | Add both interfaces to etherchannel 1 (Static) |
-| (config)# interface port-channel 1                            | Configure virtual interface for etherchannel 1 |
-| (config-if)# switchport mode trunk                            | Put etherchannel 1 in trunk mode               |
-| (config-if)# switchport trunk allowed vlan 10,20,30           | Add tagged vlans 10,20,30 on ethercahnnel 1    |
+| Command                                                   | Description                                    |
+| :-------------------------------------------------------- | :--------------------------------------------- |
+| (config)# interface range g1/1 - 2                        | configure g1/1 and g1/2 at the same time       |
+| (config-if-range)# channel-group 1 mode {auto, desirable} | Add both interfaces to etherchannel 1 (PAgP)   |
+| (config-if-range)# channel-group 1 mode {active, passive} | Add both interfaces to etherchannel 1 (LACP)   |
+| (config-if-range)# channel-group 1 mode on                | Add both interfaces to etherchannel 1 (Static) |
+| (config)# interface port-channel 1                        | Configure virtual interface for etherchannel 1 |
+| (config-if)# switchport mode trunk                        | Put etherchannel 1 in trunk mode               |
+| (config-if)# switchport trunk allowed vlan 10,20,30       | Add tagged vlans 10,20,30 on ethercahnnel 1    |
 
 
 
