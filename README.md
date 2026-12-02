@@ -244,7 +244,7 @@ Spaning Tree Protocol (802.1D) blocks ports with redundant links to prevent laye
 | (config)# spanning-tree vlan 1 root {primary, secondary} | Make this device the primary/secondary root bridge.  |
 | (config)# spanning-tree portfast bpduguard default       | Enable bpdu guard for all portfast enable interfaces |
 | (config)# spanning-tree portfast default                 | Enable portfast for all non-trunk interfaces         |
-| (config-if)# spanning-tree bpduguard enable              | Enable gpduguard on this interface                   |
+| (config-if)# spanning-tree bpduguard enable              | Enable bpduguard on this interface                   |
 | (config-if)# spanning-tree portfast                      | Enable portfast on this interface                    |
 | (config-if)# spanning-tree guard root                    | Enable root guard on this interface                  |
 
