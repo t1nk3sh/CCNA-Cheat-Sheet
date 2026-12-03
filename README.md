@@ -32,6 +32,10 @@
 	- [Troubleshooting NAT](#troubleshooting-nat)
 - [DHCP Server](#dhcp-server)
 	- [Troubleshooting DHCP](#troubleshooting-dhcp)
+- [DHCP-Snooping](#dhcp-snooping)
+	- [Troubleshooting DHCP-Snooping](#troubleshooting-dhcp-snooping)
+- [Dynamic ARP Inspection](#dynamic-arp-inspection)
+	- [Troubleshooting DAI](#troubleshooting-dai)
 - [HSRP](#hsrp)
 	- [Troubleshooting HSRP](#troubleshooting-hsrp)
 - [SLAs](#slas)
@@ -457,6 +461,42 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 | # sh run &#124; section dhcp  | See if ip dhcp exclude-address / pool stuff is wrong. |
 | # sh run int g1/1             | See if ip helper-address is wrong.                    |
 
+
+## DHCP Snooping
+| Command                                          | Decription                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| (config)# ip dhcp snooping                       | Enables DHCP snooping                                        |
+| (config)# ip dhcp snooping vlan 10,20            | Enables dhcp snooping by vlan (range of vlan)                |
+| (config-if)# ip dhcp snooping trust              | Adds the interface to dhcp trust                             |
+| (config-if)# ip dhcp snooping limit rate \<rate> | limits dhcp discovery message received per second (optional) |
+### Troubleshooting DHCP Snooping
+
+| Commands                         | Decription                                       |
+| -------------------------------- | ------------------------------------------------ |
+| # show ip dhcp snooping          | View clients that have received dhcp information |
+| # show ip dhcp snooping bindings | View dhcp bindings                               |
+
+
+## Dynamic Arp Inspection
+
+To enable DAI we first have to configure DHCP Snooping.
+
+| Command                                                 | Description                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| (config)# ip arp inspection vlan 10, 20                 | Enables DAI on vlan                                         |
+| (config-if)# ip arp inspection trust                    | Make the interface trust for DAI                            |
+| (config-if)# ip arp inspection limit rate 50            | Configure rate limiting to save CPU (optional)              |
+| (config)# ip arp inspection validate src-mac dst-mac ip | Checks that the Ethernet source/destination MACs (optional) |
+The static ips will be rejected we have to bind them manually or by `arp access-list`.
+
+### Troubleshooting DAI
+
+| Command                             | Description                        |
+| ----------------------------------- | ---------------------------------- |
+| # show apr inspection               | View DAI information               |
+| # show ip arp inspection vlan 10    | View DAI information of vlan 10    |
+| # show ip arp inspection interfaces | View DAI information per interface |
+| # show ip arp inspection statistics | View stats of DAI                  |
 
 ## HSRP
 
