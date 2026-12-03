@@ -293,9 +293,7 @@ Rapid Spanning Tree Protocol (802.1w) reduces convergence time after a topology 
 
 ## Etherchannel (Link Aggregation)
 
-How to set LACP? TODO:
-Look at modes again
-
+To create a Etherchannel all characteristics like speed, duplex settings, vlans range of vlan must match on all the participating links or port. 
 
 | Command                                                   | Description                                    |
 | :-------------------------------------------------------- | :--------------------------------------------- |
