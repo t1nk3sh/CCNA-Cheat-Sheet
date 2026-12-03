@@ -30,8 +30,10 @@
 	- [DNAT](#dnat)
 	- [PAT](#pat)
 	- [Troubleshooting NAT](#troubleshooting-nat)
-- [DHCP Server](#dhcp-server)
-	- [Troubleshooting DHCP](#troubleshooting-dhcp)
+- [DHCPv4](#dhcp4)
+	- [Troubleshooting DHCPv4](#troubleshooting-dhcpv4)
+- [DHCPv6](#dhcpv6)
+	- [Troubleshooting DHCPv6](#troubleshooting-dhcpv6)
 - [DHCP-Snooping](#dhcp-snooping)
 	- [Troubleshooting DHCP-Snooping](#troubleshooting-dhcp-snooping)
 - [Dynamic ARP Inspection](#dynamic-arp-inspection)
@@ -435,7 +437,7 @@ average joes home router would call NAT.
 Is the ACL correct? Is there a route to the address?
 Note: NAT Table entries are kept for 24h after the last use by default.
 
-## DHCP Server
+## DHCPv4
 
 | Command                                                  | Description                                            |
 |:---------------------------------------------------------|:-------------------------------------------------------|
@@ -445,12 +447,12 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 | (dhcp-config)# default-router 10.2.1.1                   | define default-gateway to be distributed in the leases |
 | (dhcp-config)# dns-server 10.30.4.1                      |                                                        |
 | (dhcp-config)# domain-name acme.com                      |                                                        |
-| (dhcp-config)# lease <days> <hours> <mins>               | lease validity time                                    |
+| (dhcp-config)# lease \<days> \<hours> \<mins>            | lease validity time                                    |
 | (config)# int g1/1                                       | Enter interface config mode on client facing interface |
 | (config-if)# ip helper-address 192.168.1.1               | Relay DHCP Requests to this host                       |
 
 
-### Troubleshooting DHCP
+### Troubleshooting DHCPv4
 
 | Command                       | Description                                           |
 |:------------------------------|:------------------------------------------------------|
@@ -460,6 +462,46 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 | # show ip dhcp binding        | Show which mac got which ip                           |
 | # sh run &#124; section dhcp  | See if ip dhcp exclude-address / pool stuff is wrong. |
 | # sh run int g1/1             | See if ip helper-address is wrong.                    |
+
+
+## DHCPv6
+
+We use RS and RA messages for dynamically generating GUA on ipv6. RA sends the LLA of the router for the default gateway.
+
+#### Flags
+| Flag | Description  | Usage                              |
+| ---- | ------------ | ---------------------------------- |
+| A    | Auto flag    | Used in SLAAC defualt 1            |
+| O    | Other flag   | Used in Stateless dhcpv6 defualt 0 |
+| M    | Managed flag | Used in Statefull dhcpv6 defualt 0 |
+ In DHCPv6 we have to bind the interface with the dhcpv6 server cause it uses its own LLA for RA.
+
+| Commands                                                                 | Description                                                                                              |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| (config)# ipv6 address \<ipv6 addr>                                      | Sets the ipv6 addr for SLAAC                                                                             |
+| (config)# ipv6 unicast-routing                                           | Enables ipv6 routing and advertise RA                                                                    |
+| (config)# ipv6 dhcp pool \<poolname>                                     | Creates the dhcpv6 pool named PCs                                                                        |
+| (config-dhcpv6)# dns-server \<ipv6-address>                              | Configure the dns server address given by dhcpv6 server to dhcpv6 clients                                |
+| (config-dhcpv6)# domain-name example.com                                 | Configure the domain name given by dhcpv6 server to dhcpv6 clients                                       |
+| (config-if)# ipv6 dhcp server \<poolname>                                | binds the poolname dhcp server to the interface                                                          |
+| (config-if)# ipv6 nd other-config-flag                                   | Sets the other flag as 1 to enable stateless dhcpv6                                                      |
+| (config)# address prefix 2001:DB8:ACAD:1::/64 lifetime infinite infinite | range of client addresses with valid lifetime and preferred lifetime only configured on statefull dhcpv6 |
+| (config-if)# ipv6 nd managed-config-flag                                 | Sets the managed config flag as 1 for statefull dhcpv6                                                   |
+| (config-if)# ipv6 nd prefix default no-autoconfig                        | Set the A flag to 0 on Statefull dhcpv6                                                                  |
+| (config-if)# ipv6 enable                                                 | Enable ipv6 on client interface to create LLA automatically                                              |
+| (config-if)# ipv6 address autoconfig                                     | Configure GUA address with stateless dhcpv6 on client                                                    |
+| (config-if)# ipv6 address dhcp                                           | Configure GUA with statefull dhcpv6 on client                                                            |
+| (config-if)# ipv6 dhcp realy destination \<ipv6-addr>                    | Configure the dhcpv6 helper or relayz                                                                    |
+
+
+### Troubleshooting DHCPv6
+
+| Commands                    | Description                                                          |
+| --------------------------- | -------------------------------------------------------------------- |
+| # show ipv6 dhcp pool       | View Pool config, prefix, DNS, active clients                        |
+| # show ipv6 dhcp bindings   | View which client DUID got which address and lifetimes               |
+| # show ipv6 dhcp interface  | View whether the interface is in server, client, or relay mode       |
+| # show ipv6 dhcp statistics | Counters for SOLICIT, ADVERTISE, REQUEST, REPLY, INFORMATION-REQUEST |
 
 
 ## DHCP Snooping
