@@ -340,21 +340,22 @@ Layer 1 link speed is dictated by a CSU/DSU, in a lab without an external CSU/DS
 
 Default mask for standard ACLs: 0.0.0.0
 
-| Command                                                    | Description                                               |
-|:-----------------------------------------------------------|:----------------------------------------------------------|
-| (config)# access-list 23 permit 1.2.3.4 [0.0.255.255]      | Create ACL #23 or append a rule to ACL #23, allow 1.2.x.x |
-| (config)# no access-list 23                                | Delete entire ACL #23                                     |
-| (config)# ip[v6] access-list resequence local_only 5 10    | Renumber ACL Rules, put first on #5, increment by 10.     |
-| (config)# ip access-list {standard, extended} 23           | Create ACL and/or enter config mode for ACL #23           |
-| (config)# ip access-list {standard, extended} local_only   | Create ACL and/or enter config mode for ACL 'local_only'  |
-| (config-std-nac1)# permit 10.20.30.0 0.0.0.255             | Append rule to standard ACL 'local_only'                  |
-| (config-std-nac1)# 5 permit 10.20.30.0 0.0.0.255           | Append rule to ACL at sequence number 5.                  |
-| (config-std-nac1)# no <sequence#>                          | Remove rule with sequence# from ACL                       |
-| (config-ext-nac1)# deny tcp any any                        |                                                           |
-| (config-ext-nac1)# permit udp host 10.20.30.40 any lt 1024 |                                                           |
-| (config-ext-nac1)# permit udp host 10.20.30.40 any eq dns  |                                                           |
-| (config-ext-nac1)# deny udp host 10.20.30.40 any           |                                                           |
-| (config-ext-nac1)# permit ip any any                       |                                                           |
+| Command                                                                                                                                                                                                         | Description                                                                                                                                                                                          |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (config)# access-list 23 permit 1.2.3.4 [0.0.255.255]                                                                                                                                                           | Create ACL #23 or append a rule to ACL #23, allow 1.2.x.x                                                                                                                                            |
+| (config)# no access-list 23                                                                                                                                                                                     | Delete entire ACL #23                                                                                                                                                                                |
+| (config)# ip[v6] access-list resequence local_only 5 10                                                                                                                                                         | Renumber ACL Rules, put first on #5, increment by 10.                                                                                                                                                |
+| (config)# ip access-list {standard, extended} 23                                                                                                                                                                | Create ACL and/or enter config mode for ACL #23                                                                                                                                                      |
+| (config)# ip access-list {standard, extended} local_only                                                                                                                                                        | Create ACL and/or enter config mode for ACL 'local_only'                                                                                                                                             |
+| (config-std-nacl)# permit 10.20.30.0 0.0.0.255                                                                                                                                                                  | Append rule to standard ACL 'local_only'                                                                                                                                                             |
+| (config-std-nacl)# 5 permit 10.20.30.0 0.0.0.255                                                                                                                                                                | Append rule to ACL at sequence number 5.<br>Sequence can't be overwritten we have to delete it first to be overwritten.                                                                              |
+| (config-std-nacl)# no <sequence#>                                                                                                                                                                               | Remove rule with sequence# from ACL                                                                                                                                                                  |
+| (config-ext-nacl)# access -list \<acl-number> {deny \| permit \| remark text} \<protocol> \<source> \<source-wcm> \[operator {port}] \<destination> \<destination-wcm> \[operator {port}] \[established] \[log] | Not the description:<br>protocol - ip protocol<br>wcl 0.0.0.0 use host and 255.255.255.255 use any<br>operator - lt, gt, eq, neq, range<br>we can use this for both named and numbered extended acl. |
+| (config-ext-nacl)# deny tcp any any                                                                                                                                                                             |                                                                                                                                                                                                      |
+| (config-ext-nacl)# permit udp host 10.20.30.40 any lt 1024                                                                                                                                                      |                                                                                                                                                                                                      |
+| (config-ext-nacl)# permit udp host 10.20.30.40 any eq dns                                                                                                                                                       |                                                                                                                                                                                                      |
+| (config-ext-nacl)# deny udp host 10.20.30.40 any                                                                                                                                                                |                                                                                                                                                                                                      |
+| (config-ext-nacl)# permit ip any any                                                                                                                                                                            |                                                                                                                                                                                                      |
 
 ### Interface ACLs
 
@@ -434,7 +435,6 @@ average joes home router would call NAT.
 | # clear ip nat translation {ip, *} | Clear dynamic translations. Doesn't mess with SNAT!                             |
 | # debug ip nat [detailed]          |                                                                                 |
 
-Is the ACL correct? Is there a route to the address?
 Note: NAT Table entries are kept for 24h after the last use by default.
 
 ## DHCPv4
