@@ -190,18 +190,18 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 
 ### Layer3 Switch Vlan Config
 
-| Command                                       | Description                                                                           |
-| :-------------------------------------------- | :------------------------------------------------------------------------------------ |
-| (config)# vlan 23                             | creates the vlan                                                                      |
-| (config)# interface vlan 23                   | enter interface config mode to create svi                                             |
-| (config-if)# ip address 1.2.3.4 255.255.255.0 | set device ip in vlan 23                                                              |
-| (config-if)# no shutdown                      | virtual interfaces are disabled by default                                            |
-| (config)# int g                               | to configure vlan access explicitly since<br>they can be switched port or routed port |
-| (config-if)# switchport mode access           |                                                                                       |
-| (config-if)# switchport access vlan 23        |                                                                                       |
-| (config-if)# no switchport                    | to create a router port on l3 switch <br>(l3 device - l3 device connection)           |
-| (config)# no vlan 23                          | delete vlan 23                                                                        |
-| (config)# ip routing                          | enable routing (key step)                                                             |
+| Command                                       | Description                                                                            |
+| :-------------------------------------------- | :------------------------------------------------------------------------------------- |
+| (config)# vlan 23                             | creates the vlan                                                                       |
+| (config)# interface vlan 23                   | enter interface config mode to create svi                                              |
+| (config-if)# ip address 1.2.3.4 255.255.255.0 | set device ip in vlan 23                                                               |
+| (config-if)# no shutdown                      | virtual interfaces are disabled by default                                             |
+| (config)# int g                               | to configure vlan access explicitly since<br>they can be switched port or routed portz |
+| (config-if)# switchport mode access           |                                                                                        |
+| (config-if)# switchport access vlan 23        |                                                                                        |
+| (config-if)# no switchport                    | to create a router port on l3 switch <br>(l3 device - l3 device connection)            |
+| (config)# no vlan 23                          | delete vlan 23                                                                         |
+| (config)# ip routing                          | enable routing (key step)                                                              |
 
 ### Router (on a Stick) Vlan Config
 
@@ -246,14 +246,33 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 ## STP
 Spaning Tree Protocol (802.1D) blocks ports with redundant links to prevent layer 2 loops and broadcast storms.
 
-| Command                                                  | Description                                          |
-|:---------------------------------------------------------|:-----------------------------------------------------|
-| (config)# spanning-tree vlan 1 root {primary, secondary} | Make this device the primary/secondary root bridge.  |
-| (config)# spanning-tree portfast bpduguard default       | Enable bpdu guard for all portfast enable interfaces |
-| (config)# spanning-tree portfast default                 | Enable portfast for all non-trunk interfaces         |
-| (config-if)# spanning-tree bpduguard enable              | Enable bpduguard on this interface                   |
-| (config-if)# spanning-tree portfast                      | Enable portfast on this interface                    |
-| (config-if)# spanning-tree guard root                    | Enable root guard on this interface                  |
+| Command                                                  | Description                                              |
+| :------------------------------------------------------- | :------------------------------------------------------- |
+| (config)# spanning-tree mode [pvst, rapid-pvst, mst]     | set the STP mode                                         |
+| (config)# spanning-tree vlan 10 priority 4096            | Set an exact priority for a VLAN                         |
+| (config)# spanning-tree vlan 10 root primary             | make this switch the root                                |
+| (config)# spanning-tree vlan 10 root secondary           | make this switch the backup root                         |
+| (config)# spanning-tree vlan 1 root {primary, secondary} | Make this device the primary/secondary root bridge.      |
+| (config)# spanning-tree vlan 10,20,30 priority 8192      | Apply to multiple VLANs                                  |
+| (config)# spanning-tree portfast bpduguard default       | Enable bpdu guard for all portfast enable interfaces     |
+| (config)# spanning-tree portfast default                 | Enable portfast for all non-trunk interfaces             |
+| (config)# spanning-tree pathcost method long             | Change the cost method globally                          |
+| (config-if)# spanning-tree bpduguard enable              | Enable bpduguard on this interface                       |
+| (config-if)# spanning-tree portfast                      | Enable portfast on this interface                        |
+| (config-if)# spanning-tree guard root                    | Enable root guard on this interface                      |
+| (config-if)# spanning-tree cost 10                       | Set cost manually on an interface                        |
+| (config-if)# spanning-tree vlan 10 cost 10               | Set cost manually on an interface per vlan               |
+| (config-if)# spanning-tree port-priority 64              | Set the port priority for election of root port          |
+| (config-if)# spanning-tree vlan 10 port-priority 64      | Set the port priority for election of root port per vlan |
+#### STP Timers
+timers should be only configured of the root bridge, other bridges learns this timers from the root bridge's BPDU.
+
+| Command                                         | Decription                             |
+| ----------------------------------------------- | -------------------------------------- |
+| (config)# spanning-tree vlan 10 hello-time 2    | Sets the hello-timer to  2 sec         |
+| (config)# spanning-tree vlan 10 forward-time 15 | Sets the forward-delay timer to 15 sec |
+| (config)# spanning-tree vlan 10 max-age 20      | Set the max-age timer to 20 sec        |
+
 
 ### Troubleshoot STP
 
