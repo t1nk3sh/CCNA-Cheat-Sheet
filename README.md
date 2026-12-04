@@ -1,4 +1,4 @@
-# CCNA Cheat Sheet
+q# CCNA Cheat Sheet
 
 # Table of Contents
 
@@ -474,7 +474,8 @@ We use RS and RA messages for dynamically generating GUA on ipv6. RA sends the L
 | A    | Auto flag    | Used in SLAAC defualt 1            |
 | O    | Other flag   | Used in Stateless dhcpv6 defualt 0 |
 | M    | Managed flag | Used in Statefull dhcpv6 defualt 0 |
- In DHCPv6 we have to bind the interface with the dhcpv6 server cause it uses its own LLA for RA.
+
+In DHCPv6 we have to bind the interface with the dhcpv6 server cause it uses its own LLA for RA.
 
 | Commands                                                                 | Description                                                                                              |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
