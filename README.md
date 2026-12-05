@@ -1,4 +1,10 @@
-q# CCNA Cheat Sheet
+# CCNA Cheat Sheet
+
+Convention: 
+`{a, b}` = required argument, 
+`[a, b]` = optional argument, 
+`[ a { b | c }]` = optional argument with required choice
+`<text>` = placeholder you replace.
 
 # Table of Contents
 
@@ -17,6 +23,7 @@ q# CCNA Cheat Sheet
 	- [VTP](#vtp)
 	- [Troubleshoot VTP](#troubleshoot-vtp)
 - [STP](#stp)
+	- [STP Timers](#stp-timers)
 	- [Troubleshoot STP](#troubleshoot-stp)
 	- [RSTP](#rstp)
 - [Etherchannel \(Link Aggregation\)](#etherchannel-link-aggregation)
@@ -30,7 +37,7 @@ q# CCNA Cheat Sheet
 	- [DNAT](#dnat)
 	- [PAT](#pat)
 	- [Troubleshooting NAT](#troubleshooting-nat)
-- [DHCPv4](#dhcp4)
+- [DHCPv4](#dhcpv4)
 	- [Troubleshooting DHCPv4](#troubleshooting-dhcpv4)
 - [DHCPv6](#dhcpv6)
 	- [Troubleshooting DHCPv6](#troubleshooting-dhcpv6)
@@ -94,14 +101,14 @@ q# CCNA Cheat Sheet
 | (config)# interface g1/0                                        | Enter their interface config mode                        |
 | (config-if)# description Link to Somehost                       | Human readable link description                          |
 | (config-if)# ip address 10.23.42.5 255.255.0.0                  | Add IPv4 address to interface.                           |
-| (config-if)# mac address 1234.5678.90AB                         | Overwrite MAC address.                                   |
-| (config-if)# no mac address                                     | Remove MAC overwrite.                                    |
+| (config-if)# mac-address 1234.5678.90AB                         | Overwrite MAC address.                                   |
+| (config-if)# no mac-address                                     | Remove MAC overwrite.                                    |
 | (config-if)# ipv6 address 2001:41d0:8:e115::ccc/64              | Add IPv6 address to interface.                           |
 | (config-if)# ipv6 address 2001:41d0:8:e115::/64 eui-64          | Add IPv6 address based on MAC to interface.              |
 | (config-if)# ip address dhcp                                    | Get IPv4 address via dhcp.                               |
 | (config-if)# ipv6 address autoconfig [default]                  | Get IPv6 address [and default route] via autoconfig      |
-| (config-if)# ip dhcp client client-id asccii SW2                | Set hostname transmitted as dhcp client to SW2           |
-| (config)# interface g1/0 - 2                                    | Configure both interfaces at once.                       |
+| (config-if)# ip dhcp client client-id ascii SW2                 | Set hostname transmitted as dhcp client to SW2           |
+| (config)# interface range g1/0 - 2                              | Configure both interfaces at once.                       |
 | (config-if)# [no] shutdown                                      | En- or Disable interface. Often shutdown is the default. |
 | (config)# ip default-gateway 10.23.42.1                         | Set 10.23.42.1 as the default gateway                    |
 | (config)# ip route 10.20.30.0 255.255.255.0 {1.2.3.4,e0/0} [ad] | Add static route via next hop or interface               |
@@ -135,7 +142,7 @@ q# CCNA Cheat Sheet
 
 | Command                                                         | Description                    |
 |:----------------------------------------------------------------|:-------------------------------|
-| (config)# monitor session 23 source interface g1/1 {rx,tx,both} | Define SPAN #23 input as g1/1  |
+| (config)# monitor session 23 source interface g1/1 [rx, tx, both] | Define SPAN #23 input as g1/1  |
 | (config)# monitor session 23 destination interface g1/2         | Define SPAN #23 output as g1/2 |
 | # show monitor                                                  | Show all configured SPANs      |
 
@@ -148,7 +155,7 @@ q# CCNA Cheat Sheet
 | (config-if)# switchport port-security maximum 1                  | Number of allowed MACs.                             |
 | (config-if)# switchport port-security mac-address 1234.5678.9abc | Manually allow a MAC on this port.                  |
 | (config-if)# switchport port-security mac-address sticky         | Allow learning of connected macs until mac reached. |
-| (config-if)# switchport port-security violation shutdown         | Shutdown port when other device gets connected.     |
+| (config-if)# switchport port-security violation {protect, restrict, shutdown} | Set the violation action (default shutdown). |
 | (config-if)# shutdown  (config-if)# no shutdown                  | Reenable if after port-security violation.          |
 | (config)# errdisable recovery cause psecure-violation            | Reenable if automatically after problem is fixed.   |
 | (config)# errdisable recovery interval 42                        | Recheck every 42 seconds. (min 30, default 300)     |
@@ -173,7 +180,7 @@ Port-security violation terms
 ## Configure vlans
 
 Note: Even when a switch port is changed from access to trunk, its access vlan is maintained in the config.
-When automatic trunk negotiation fails (e.g. because I unplug a link between to switches and put it into
+When automatic trunk negotiation fails (e.g. because I unplug a link between two switches and put it into
 my laptop) the configured access vlan becomes active once again and I might be able to reach network parts
 I'm not supposed to. Always disable DTP / trunk auto negotiation.
 
@@ -202,7 +209,7 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 | (config)# interface vlan 23                   | enter interface config mode to create svi                                              |
 | (config-if)# ip address 1.2.3.4 255.255.255.0 | set device ip in vlan 23                                                               |
 | (config-if)# no shutdown                      | virtual interfaces are disabled by default                                             |
-| (config)# int g                               | to configure vlan access explicitly since<br>they can be switched port or routed portz |
+| (config)# int g1/1                            | to configure vlan access explicitly since<br>they can be switched port or routed port  |
 | (config-if)# switchport mode access           |                                                                                        |
 | (config-if)# switchport access vlan 23        |                                                                                        |
 | (config-if)# no switchport                    | to create a router port on l3 switch <br>(l3 device - l3 device connection)            |
@@ -235,9 +242,9 @@ I'm not supposed to. Always disable DTP / trunk auto negotiation.
 
 | Command                                          | Description |
 |:-------------------------------------------------|:------------|
-| (config)# vtp mode [server, client, transparent] |             |
-| (config)# vtp domain <domain-name>               |             |
-| (config)# vtp password <password>                |             |
+| (config)# vtp mode {server, client, transparent} |             |
+| (config)# vtp domain \<domain-name>              |             |
+| (config)# vtp password \<password>               |             |
 | (config)# vtp pruning                            |             |
 
 
@@ -254,7 +261,7 @@ Spaning Tree Protocol (802.1D) blocks ports with redundant links to prevent laye
 
 | Command                                                  | Description                                              |
 | :------------------------------------------------------- | :------------------------------------------------------- |
-| (config)# spanning-tree mode [pvst, rapid-pvst, mst]     | set the STP mode                                         |
+| (config)# spanning-tree mode {pvst, rapid-pvst, mst}     | set the STP mode                                         |
 | (config)# spanning-tree vlan 10 priority 4096            | Set an exact priority for a VLAN                         |
 | (config)# spanning-tree vlan 10 root primary             | make this switch the root                                |
 | (config)# spanning-tree vlan 10 root secondary           | make this switch the backup root                         |
@@ -270,10 +277,11 @@ Spaning Tree Protocol (802.1D) blocks ports with redundant links to prevent laye
 | (config-if)# spanning-tree vlan 10 cost 10               | Set cost manually on an interface per vlan               |
 | (config-if)# spanning-tree port-priority 64              | Set the port priority for election of root port          |
 | (config-if)# spanning-tree vlan 10 port-priority 64      | Set the port priority for election of root port per vlan |
-#### STP Timers
-timers should be only configured of the root bridge, other bridges learns this timers from the root bridge's BPDU.
 
-| Command                                         | Decription                             |
+### STP Timers
+Timers should only be configured on the root bridge, other bridges learn these timers from the root bridge's BPDU.
+
+| Command                                         | Description                            |
 | ----------------------------------------------- | -------------------------------------- |
 | (config)# spanning-tree vlan 10 hello-time 2    | Sets the hello-timer to  2 sec         |
 | (config)# spanning-tree vlan 10 forward-time 15 | Sets the forward-delay timer to 15 sec |
@@ -290,7 +298,7 @@ timers should be only configured of the root bridge, other bridges learns this t
 | # show spanning-tree interface g1/1 portfast | Is portfast active on this interface?               |
 
 ### RSTP
-Rapid Spanning Tree Protocol (802.1w) reduces convergence time after a topology change compares to STP.
+Rapid Spanning Tree Protocol (802.1w) reduces convergence time after a topology change compared to STP.
 
 | Command                                       | Description                          |
 |:----------------------------------------------|:-------------------------------------|
@@ -299,7 +307,7 @@ Rapid Spanning Tree Protocol (802.1w) reduces convergence time after a topology 
 
 ## Etherchannel (Link Aggregation)
 
-To create a Etherchannel all characteristics like speed, duplex settings, vlans range of vlan must match on all the participating links or port. 
+To create an Etherchannel all characteristics like speed, duplex settings, vlans or range of vlans must match on all the participating links or ports.
 
 | Command                                                   | Description                                    |
 | :-------------------------------------------------------- | :--------------------------------------------- |
@@ -309,7 +317,7 @@ To create a Etherchannel all characteristics like speed, duplex settings, vlans 
 | (config-if-range)# channel-group 1 mode on                | Add both interfaces to etherchannel 1 (Static) |
 | (config)# interface port-channel 1                        | Configure virtual interface for etherchannel 1 |
 | (config-if)# switchport mode trunk                        | Put etherchannel 1 in trunk mode               |
-| (config-if)# switchport trunk allowed vlan 10,20,30       | Add tagged vlans 10,20,30 on ethercahnnel 1    |
+| (config-if)# switchport trunk allowed vlan 10,20,30       | Add tagged vlans 10,20,30 on etherchannel 1    |
 
 
 
@@ -329,7 +337,7 @@ Layer 1 link speed is dictated by a CSU/DSU, in a lab without an external CSU/DS
 |:----------------------------------------|:------------------------------------------------|
 | (config)# interface serial 1/0          | Configure interface serial 1/0                  |
 | (config-if)# clock rate 128000          | Set clock rate on DCE router side to 128 kbps   |
-| (config)# show controllers serial 1/0   | Verify clock rate for serial interface 1/0      |
+| # show controllers serial 1/0           | Verify clock rate for serial interface 1/0      |
 
 
 ## ACLs
@@ -340,22 +348,23 @@ Layer 1 link speed is dictated by a CSU/DSU, in a lab without an external CSU/DS
 
 Default mask for standard ACLs: 0.0.0.0
 
-| Command                                                                                                                                                                                                         | Description                                                                                                                                                                                          |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (config)# access-list 23 permit 1.2.3.4 [0.0.255.255]                                                                                                                                                           | Create ACL #23 or append a rule to ACL #23, allow 1.2.x.x                                                                                                                                            |
-| (config)# no access-list 23                                                                                                                                                                                     | Delete entire ACL #23                                                                                                                                                                                |
-| (config)# ip[v6] access-list resequence local_only 5 10                                                                                                                                                         | Renumber ACL Rules, put first on #5, increment by 10.                                                                                                                                                |
-| (config)# ip access-list {standard, extended} 23                                                                                                                                                                | Create ACL and/or enter config mode for ACL #23                                                                                                                                                      |
-| (config)# ip access-list {standard, extended} local_only                                                                                                                                                        | Create ACL and/or enter config mode for ACL 'local_only'                                                                                                                                             |
-| (config-std-nacl)# permit 10.20.30.0 0.0.0.255                                                                                                                                                                  | Append rule to standard ACL 'local_only'                                                                                                                                                             |
-| (config-std-nacl)# 5 permit 10.20.30.0 0.0.0.255                                                                                                                                                                | Append rule to ACL at sequence number 5.<br>Sequence can't be overwritten we have to delete it first to be overwritten.                                                                              |
-| (config-std-nacl)# no <sequence#>                                                                                                                                                                               | Remove rule with sequence# from ACL                                                                                                                                                                  |
-| (config-ext-nacl)# access -list \<acl-number> {deny \| permit \| remark text} \<protocol> \<source> \<source-wcm> \[operator {port}] \<destination> \<destination-wcm> \[operator {port}] \[established] \[log] | Not the description:<br>protocol - ip protocol<br>wcl 0.0.0.0 use host and 255.255.255.255 use any<br>operator - lt, gt, eq, neq, range<br>we can use this for both named and numbered extended acl. |
-| (config-ext-nacl)# deny tcp any any                                                                                                                                                                             |                                                                                                                                                                                                      |
-| (config-ext-nacl)# permit udp host 10.20.30.40 any lt 1024                                                                                                                                                      |                                                                                                                                                                                                      |
-| (config-ext-nacl)# permit udp host 10.20.30.40 any eq dns                                                                                                                                                       |                                                                                                                                                                                                      |
-| (config-ext-nacl)# deny udp host 10.20.30.40 any                                                                                                                                                                |                                                                                                                                                                                                      |
-| (config-ext-nacl)# permit ip any any                                                                                                                                                                            |                                                                                                                                                                                                      |
+| Command                                                                                                                                                                                  | Description                                                                                                                                                                  |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (config)# access-list 23 permit 1.2.3.4 [0.0.255.255]                                                                                                                                    | Create ACL #23 or append a rule to ACL #23, allow 1.2.x.x                                                                                                                    |
+| (config)# no access-list 23                                                                                                                                                              | Delete entire ACL #23                                                                                                                                                        |
+| (config)# ip access-list resequence local_only 5 10                                                                                                                                      | Renumber ACL Rules, put first on #5, increment by 10.                                                                                                                        |
+| (config)# ip access-list {standard, extended} 23                                                                                                                                         | Create ACL and/or enter config mode for ACL #23                                                                                                                              |
+| (config)# ip access-list {standard, extended} local_only                                                                                                                                 | Create ACL and/or enter config mode for ACL 'local_only'                                                                                                                     |
+| (config-std-nacl)# permit 10.20.30.0 0.0.0.255                                                                                                                                           | Append rule to standard ACL 'local_only'                                                                                                                                     |
+| (config-std-nacl)# 5 permit 10.20.30.0 0.0.0.255                                                                                                                                         | Append rule to ACL at sequence number 5.<br>Sequence can't be overwritten we have to delete it first to be overwritten.                                                      |
+| (config-std-nacl)# no \<sequence#>                                                                                                                                                       | Remove rule with sequence# from ACL                                                                                                                                          |
+| (config)# access-list \<acl-number> {deny \| permit} \<protocol> \<source> \<source-wcm> [operator {port}] \<destination> \<destination-wcm> [operator {port}] [established] [log]       | Numbered extended ACL.<br>protocol - ip protocol<br>wildcard 0.0.0.0: use host, 255.255.255.255: use any<br>operator - lt, gt, eq, neq, range                                |
+| (config-ext-nacl)# {deny \| permit \| remark \<text>} \<protocol> \<source> \<source-wcm> [operator {port}] \<destination> \<destination-wcm> [operator {port}] [established] [log]       | Named extended ACL, same syntax as above but without `access-list \<acl-number>`.                                                                                            |
+| (config-ext-nacl)# deny tcp any any                                                                                                                                                      |                                                                                                                                                                              |
+| (config-ext-nacl)# permit udp host 10.20.30.40 any lt 1024                                                                                                                               |                                                                                                                                                                              |
+| (config-ext-nacl)# permit udp host 10.20.30.40 any eq domain                                                                                                                             | `domain` is the IOS keyword for port 53 (or use `eq 53`).                                                                                                                    |
+| (config-ext-nacl)# deny udp host 10.20.30.40 any                                                                                                                                         |                                                                                                                                                                              |
+| (config-ext-nacl)# permit ip any any                                                                                                                                                     |                                                                                                                                                                              |
 
 ### Interface ACLs
 
@@ -365,7 +374,7 @@ Default mask for standard ACLs: 0.0.0.0
 | (config-if)# ip access-group 23 out              | Apply ACL #23 to outgoing packets, not send by the router                 |
 | (config-if)# ip access-group 42 in               | Apply ACL #42 to incoming packets                                         |
 | (config-if)# ip access-group local_only in       | Overwrite the used ACL, only one ACL per if + proto + direction!          |
-| (config-if)# ipv6 traffic-filter 23 out          | The v6 syntax of course differs...                                        |
+| (config-if)# ipv6 traffic-filter \<name> out     | The v6 syntax differs, and IPv6 ACLs are named only (no numbers).         |
 | # show ip interface g1/1 &#124; incl access list | Show ACLs on g1/1 (When none set shows not set for v4 and nothing for v6) |
 
 ### Troubleshooting ACLs
@@ -405,6 +414,8 @@ Local addresses are any address as it appears inside the network. Global address
 
 ### DNAT
 
+Here DNAT means dynamic NAT (not destination NAT).
+
 | Command                                                             | Description                                                  |
 |:--------------------------------------------------------------------|:-------------------------------------------------------------|
 | (config)# access-list 42 permit 10.10.23.0 0.0.0.255                | Create an ACL identifying 10.10.23/24                        |
@@ -442,12 +453,12 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 | Command                                                  | Description                                            |
 |:---------------------------------------------------------|:-------------------------------------------------------|
 | (config)# ip dhcp excluded-address 10.30.4.1 10.30.4.100 | Don't distribute these IPs in leases                   |
-| (config)# ip dhcp pool PCs                               | Creat and/or enter dhcp config for pool 'PCs'          |
+| (config)# ip dhcp pool PCs                               | Create and/or enter dhcp config for pool 'PCs'         |
 | (dhcp-config)# network 10.30.4.0 /24                     | define pool addresses                                  |
-| (dhcp-config)# default-router 10.2.1.1                   | define default-gateway to be distributed in the leases |
+| (dhcp-config)# default-router 10.30.4.1                  | define default-gateway to be distributed in the leases |
 | (dhcp-config)# dns-server 10.30.4.1                      |                                                        |
 | (dhcp-config)# domain-name acme.com                      |                                                        |
-| (dhcp-config)# lease \<days> \<hours> \<mins>            | lease validity time                                    |
+| (dhcp-config)# lease \<days> [\<hours>] [\<mins>]        | lease validity time                                    |
 | (config)# int g1/1                                       | Enter interface config mode on client facing interface |
 | (config-if)# ip helper-address 192.168.1.1               | Relay DHCP Requests to this host                       |
 
@@ -460,7 +471,7 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 | # show dhcp lease             | Show dhcp lease information                           |
 | # show ip dhcp pool           | Show pool size and addresses in use                   |
 | # show ip dhcp binding        | Show which mac got which ip                           |
-| # sh run &#124; section dhcp  | See if ip dhcp exclude-address / pool stuff is wrong. |
+| # sh run &#124; section dhcp  | See if ip dhcp excluded-address / pool stuff is wrong. |
 | # sh run int g1/1             | See if ip helper-address is wrong.                    |
 
 
@@ -469,30 +480,30 @@ Note: NAT Table entries are kept for 24h after the last use by default.
 We use RS and RA messages for dynamically generating GUA on ipv6. RA sends the LLA of the router for the default gateway.
 
 #### Flags
-| Flag | Description  | Usage                              |
-| ---- | ------------ | ---------------------------------- |
-| A    | Auto flag    | Used in SLAAC defualt 1            |
-| O    | Other flag   | Used in Stateless dhcpv6 defualt 0 |
-| M    | Managed flag | Used in Statefull dhcpv6 defualt 0 |
+| Flag | Description  | Usage                               |
+| ---- | ------------ | ----------------------------------- |
+| A    | Auto flag    | Used in SLAAC, default 1            |
+| O    | Other flag   | Used in Stateless dhcpv6, default 0 |
+| M    | Managed flag | Used in Stateful dhcpv6, default 0  |
 
 In DHCPv6 we have to bind the interface with the dhcpv6 server cause it uses its own LLA for RA.
 
 | Commands                                                                 | Description                                                                                              |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| (config)# ipv6 address \<ipv6 addr>                                      | Sets the ipv6 addr for SLAAC                                                                             |
+| (config-if)# ipv6 address \<ipv6-addr>/\<prefix-len>                     | Sets the ipv6 addr for SLAAC                                                                             |
 | (config)# ipv6 unicast-routing                                           | Enables ipv6 routing and advertise RA                                                                    |
-| (config)# ipv6 dhcp pool \<poolname>                                     | Creates the dhcpv6 pool named PCs                                                                        |
+| (config)# ipv6 dhcp pool \<poolname>                                     | Creates the dhcpv6 pool named \<poolname>                                                                |
 | (config-dhcpv6)# dns-server \<ipv6-address>                              | Configure the dns server address given by dhcpv6 server to dhcpv6 clients                                |
 | (config-dhcpv6)# domain-name example.com                                 | Configure the domain name given by dhcpv6 server to dhcpv6 clients                                       |
 | (config-if)# ipv6 dhcp server \<poolname>                                | binds the poolname dhcp server to the interface                                                          |
 | (config-if)# ipv6 nd other-config-flag                                   | Sets the other flag as 1 to enable stateless dhcpv6                                                      |
-| (config)# address prefix 2001:DB8:ACAD:1::/64 lifetime infinite infinite | range of client addresses with valid lifetime and preferred lifetime only configured on statefull dhcpv6 |
-| (config-if)# ipv6 nd managed-config-flag                                 | Sets the managed config flag as 1 for statefull dhcpv6                                                   |
-| (config-if)# ipv6 nd prefix default no-autoconfig                        | Set the A flag to 0 on Statefull dhcpv6                                                                  |
+| (config-dhcpv6)# address prefix 2001:DB8:ACAD:1::/64 lifetime infinite infinite | range of client addresses with valid lifetime and preferred lifetime only configured on stateful dhcpv6 |
+| (config-if)# ipv6 nd managed-config-flag                                 | Sets the managed config flag as 1 for stateful dhcpv6                                                    |
+| (config-if)# ipv6 nd prefix default no-autoconfig                        | Set the A flag to 0 on Stateful dhcpv6                                                                   |
 | (config-if)# ipv6 enable                                                 | Enable ipv6 on client interface to create LLA automatically                                              |
 | (config-if)# ipv6 address autoconfig                                     | Configure GUA address with stateless dhcpv6 on client                                                    |
-| (config-if)# ipv6 address dhcp                                           | Configure GUA with statefull dhcpv6 on client                                                            |
-| (config-if)# ipv6 dhcp realy destination \<ipv6-addr>                    | Configure the dhcpv6 helper or relayz                                                                    |
+| (config-if)# ipv6 address dhcp                                           | Configure GUA with stateful dhcpv6 on client                                                             |
+| (config-if)# ipv6 dhcp relay destination \<ipv6-addr>                    | Configure the dhcpv6 helper or relay                                                                     |
 
 
 ### Troubleshooting DHCPv6
@@ -500,24 +511,25 @@ In DHCPv6 we have to bind the interface with the dhcpv6 server cause it uses its
 | Commands                    | Description                                                          |
 | --------------------------- | -------------------------------------------------------------------- |
 | # show ipv6 dhcp pool       | View Pool config, prefix, DNS, active clients                        |
-| # show ipv6 dhcp bindings   | View which client DUID got which address and lifetimes               |
+| # show ipv6 dhcp binding    | View which client DUID got which address and lifetimes               |
 | # show ipv6 dhcp interface  | View whether the interface is in server, client, or relay mode       |
 | # show ipv6 dhcp statistics | Counters for SOLICIT, ADVERTISE, REQUEST, REPLY, INFORMATION-REQUEST |
 
 
 ## DHCP Snooping
-| Command                                          | Decription                                                   |
+| Command                                          | Description                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------ |
 | (config)# ip dhcp snooping                       | Enables DHCP snooping                                        |
 | (config)# ip dhcp snooping vlan 10,20            | Enables dhcp snooping by vlan (range of vlan)                |
 | (config-if)# ip dhcp snooping trust              | Adds the interface to dhcp trust                             |
 | (config-if)# ip dhcp snooping limit rate \<rate> | limits dhcp discovery message received per second (optional) |
+
 ### Troubleshooting DHCP Snooping
 
-| Commands                         | Decription                                       |
+| Commands                         | Description                                      |
 | -------------------------------- | ------------------------------------------------ |
 | # show ip dhcp snooping          | View clients that have received dhcp information |
-| # show ip dhcp snooping bindings | View dhcp bindings                               |
+| # show ip dhcp snooping binding  | View dhcp bindings                               |
 
 
 ## Dynamic Arp Inspection
@@ -526,29 +538,30 @@ To enable DAI we first have to configure DHCP Snooping.
 
 | Command                                                 | Description                                                 |
 | ------------------------------------------------------- | ----------------------------------------------------------- |
-| (config)# ip arp inspection vlan 10, 20                 | Enables DAI on vlan                                         |
+| (config)# ip arp inspection vlan 10,20                  | Enables DAI on vlan                                         |
 | (config-if)# ip arp inspection trust                    | Make the interface trust for DAI                            |
 | (config-if)# ip arp inspection limit rate 50            | Configure rate limiting to save CPU (optional)              |
-| (config)# ip arp inspection validate src-mac dst-mac ip | Checks that the Ethernet source/destination MACs (optional) |
-The static ips will be rejected we have to bind them manually or by `arp access-list`.
+| (config)# ip arp inspection validate [src-mac] [dst-mac] [ip] | Also checks Ethernet src/dst MACs and IP addresses (optional) |
+
+Hosts with static IPs will be rejected, so we have to bind them manually or by `arp access-list`.
 
 ### Troubleshooting DAI
 
 | Command                             | Description                        |
 | ----------------------------------- | ---------------------------------- |
-| # show apr inspection               | View DAI information               |
+| # show ip arp inspection            | View DAI information               |
 | # show ip arp inspection vlan 10    | View DAI information of vlan 10    |
 | # show ip arp inspection interfaces | View DAI information per interface |
 | # show ip arp inspection statistics | View stats of DAI                  |
 
 ## HSRP
 
-| Command                                             | Description                                                      |
-|:----------------------------------------------------|:-----------------------------------------------------------------|
-| (config-if)# standby [group-number] ip <ip>         | Join HSRP Group                                                  |
-| (config-if)# standby [group-number] priority <prio> | (optional) Set prio of this router.                              |
-| (config-if)# standby [group-number] preempt         | (optional) Preempt other routers when this router becomes active |
-| (config-if)# standby {1,2}                          | (optional) Set HSRP Version                                      |
+| Command                                                | Description                                                                          |
+| :----------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| (config-if)# standby [group-number] ip \<ip>           | Join HSRP Group (group number defaults to 0)                                         |
+| (config-if)# standby [group-number] priority \<prio>   | (optional) Set prio of this router. Default 100.                                     |
+| (config-if)# standby [group-number] preempt            | (optional) Take over the active role when this router has a higher priority than the current active router |
+| (config-if)# standby version {1,2}                     | (optional) Set HSRP Version                                                          |
 
 ### Troubleshooting HSRP
 
@@ -579,22 +592,22 @@ The static ips will be rejected we have to bind them manually or by `arp access-
 | Command                               | Description                                                                  |
 |:--------------------------------------|:-----------------------------------------------------------------------------|
 | (config)# hostname R1                 | Set hostname to R1                                                           |
-| (config)# enable password <password>  | Set enable passwort.                                                         |
-| (config)# enable secret <password>    | Same, but with hashing.                                                      |
-| (config)# service password-encryption | Very weak encryption of passwords passwords.                                 |
+| (config)# enable password \<password> | Set enable password.                                                         |
+| (config)# enable secret \<password>   | Same, but with hashing.                                                      |
+| (config)# service password-encryption | Very weak encryption of passwords.                                           |
 | # copy flash0: tftp:                  | Copy something from flash to tftp. Wizard asks for details. Works both ways. |
 | # write                               | # copy running-config startup-config                                         |
 | # write erase                         | # erase startup-config                                                       |
 | # reload                              | restart the device and load the startup-config                               |
 | # copy running-config tftp:           | copy running-config to an tftp server. (interactive)                         |
-| # copy <any> running-config           | Merge source config into the running config.                                 |
+| # copy \<any> running-config          | Merge source config into the running config.                                 |
 | # setup                               | initial configuration dialog                                                 |
 | # show version                        | ios, bootloader and hardware infos, uptime, configuration register           |
 | # show {running,startup}-config       |                                                                              |
 
 ### Firmware Management
 
-Note: flash: is the main flash memory on all iOS devices
+Note: flash: is the main flash memory on all IOS devices
 
 | Command                                               | Description                                                   |
 |:------------------------------------------------------|:--------------------------------------------------------------|
@@ -608,47 +621,47 @@ Note: flash: is the main flash memory on all iOS devices
 
 ### License Management
 
-| Command                                                                       | Description                                              |
-|:------------------------------------------------------------------------------|:---------------------------------------------------------|
-| # license save flash:licenses.lic                                             | Save a copy of all licenses.                             |
-| # license install flash0:license.xml                                          | Install a license.                                       |
-| (config)# license boot module <name> technology-package <pkg-name>            | active a evaluation right-to-use license.                |
-| # reload                                                                      | Reboot to activate the package and right to use license. |
-|                                                                               |                                                          |
-| (config)# license boot module <name> technology-package <pkg-name> disable    | deactive a technology-package.                           |
-| # reload                                                                      | Reboot without that technology-package.                  |
-| # license clear <pkg-name>                                                    | Remove license from the license storage.                 |
-| (config)# no license boot module <name> technology-package <pkg-name> disable | Remove the no longer needed line from the config.        |
-| # reload                                                                      | I don't even know why this is needed. Fu cisco.          |
-|                                                                               |                                                          |
-| # show license                                                                | active licenses                                          |
-| # show license feature                                                        | technology packe and feature licenses supported.         |
-| # show license udi                                                            | product id and serial number needed to order licenses    |
+| Command                                                                           | Description                                              |
+|:----------------------------------------------------------------------------------|:---------------------------------------------------------|
+| # license save flash:licenses.lic                                                 | Save a copy of all licenses.                             |
+| # license install flash0:license.xml                                              | Install a license.                                       |
+| (config)# license boot module \<name> technology-package \<pkg-name>              | Activate an evaluation right-to-use license.             |
+| # reload                                                                          | Reboot to activate the package and right to use license. |
+|                                                                                   |                                                          |
+| (config)# license boot module \<name> technology-package \<pkg-name> disable      | Deactivate a technology-package.                         |
+| # reload                                                                          | Reboot without that technology-package.                  |
+| # license clear \<pkg-name>                                                       | Remove license from the license storage.                 |
+| (config)# no license boot module \<name> technology-package \<pkg-name> disable   | Remove the no longer needed line from the config.        |
+| # reload                                                                          | I don't even know why this is needed. Fu cisco.          |
+|                                                                                   |                                                          |
+| # show license                                                                    | active licenses                                          |
+| # show license feature                                                            | technology package and feature licenses supported.       |
+| # show license udi                                                                | product id and serial number needed to order licenses    |
 
 
 ### Reset Password
 
 | Command                          | Description                                                            |
 |:---------------------------------|:-----------------------------------------------------------------------|
-| > confreq                        | Show the configuration register in rom monitor                         |
-| > confreq 0x2142                 | Set the configuration register in rom monitor to not load startup-conf |
+| > confreg                        | Show the configuration register in rom monitor                         |
+| > confreg 0x2142                 | Set the configuration register in rom monitor to not load startup-conf |
 | > reset                          | Reboot in rom monitor                                                  |
-| # copy startup running           |                                                                        |
+| # copy startup-config running-config |                                                                    |
 | (config)# enable secret foobar   | Overwrite forgotten password                                           |
 | (config)# config-register 0x2102 | Do load startup-config after boot again.                               |
-| # save                           |                                                                        |
+| # write                          | Save the config                                                        |
 
 
 ### Telnet / Console
 
 | Command                                        | Description                                                 |
 |:-----------------------------------------------|:------------------------------------------------------------|
-| (config)# banner login "Insert snarky banner." | Make sure to include legal terms to sound smart.            |
-| (config)# banner motd "Insert snarky banner."  | Set Login Banner.                                           |
+| (config)# banner login "Insert snarky banner." | Banner shown before the login prompt. Include legal terms to sound smart. |
+| (config)# banner motd "Insert snarky banner."  | Set the message of the day banner.                          |
 | (config)# line vty 0 4                         | Enter config mode for vty 0 to 4 (up to 15 allowed).        |
 | (config)# line console 0                       | Enter config mode for the console port                      |
 | (config-line)# login                           | Require login on telnet/console connection.                 |
-| (config-line)# password <password>             | Enable Telnet and set vty login password.                   |
+| (config-line)# password \<password>            | Enable Telnet and set vty login password.                   |
 | (config-line)# access-class 10 in              | Set ACL to limit inbound IPs allowed to access vty          |
 | (config-line)# access-class 42 in              | Overwrite the used ACL, only one ACL per vty + direction!   |
 | (config-line)# exec-timeout 10                 | Autologout after 10 Minutes                                 |
@@ -672,12 +685,12 @@ Note: flash: is the main flash memory on all iOS devices
 | Command                                  | Description                    |
 |:-----------------------------------------|:-------------------------------|
 | # show clock                             | Show time and date             |
-| (config)# clock set 23:50:42 10 Jan 2017 | Update clock                   |
-| (config)# clock timezone EST 0           | Update timezone to EST         |
+| # clock set 23:50:42 10 Jan 2017         | Update clock                   |
+| (config)# clock timezone EST -5          | Update timezone to EST (UTC-5) |
 | (config)# ntp server 10.20.30.40         | Configure upstream ntp server. |
 | (config)# ntp master [stratum]           | Enable ntp server.             |
 | # show ntp associations                  | ntp connections.               |
-| # show ntp status                        | synchronized?, statum, ...     |
+| # show ntp status                        | synchronized?, stratum, ...    |
 
 ### Disable unused services
 
@@ -685,47 +698,46 @@ Note: flash: is the main flash memory on all iOS devices
 |:-------------------------------------|:--------------------------------------|
 | # show control-plane host open-ports | Show open ports                       |
 | (config)# no ip http server          | Stop the http server (but not https). |
-| (config)# no cdp enable              | Stop CDP                              |
+| (config)# no cdp run                 | Stop CDP globally                     |
 | # auto secure                        |                                       |
 
 ### Radius
 
-| Command                                                         | Description                          |
-|:----------------------------------------------------------------|:-------------------------------------|
-| (config)# username <user> password <pass>                       | Local backup user.                   |
-| (config)# aaa new-model                                         | Enable aaa services.                 |
-| (config)# radius server <radius-conf-name>                      | Add and define Radius conf.          |
-| (config-radius-server)# address ipv4 <host> [auth-port <port> ] | Use this hostname/ip of server.      |
-| (config-radius-server)# key <key>                               | Radius PSK                           |
-| (config)# aaa group server radius <group-name>                  | Create authentication group.         |
-| (config-sg-radius)# server name <radius-conf-name>              | Using the radius config.             |
-| (config)# aaa authentication login group <group-name> local     | Allow that group and local users in. |
+| Command                                                                          | Description                          |
+|:---------------------------------------------------------------------------------|:-------------------------------------|
+| (config)# username \<user> password \<pass>                                      | Local backup user.                   |
+| (config)# aaa new-model                                                          | Enable aaa services.                 |
+| (config)# radius server \<radius-conf-name>                                      | Add and define Radius conf.          |
+| (config-radius-server)# address ipv4 \<host> [auth-port \<port>]                 | Use this hostname/ip of server.      |
+| (config-radius-server)# key \<key>                                               | Radius PSK                           |
+| (config)# aaa group server radius \<group-name>                                  | Create authentication group.         |
+| (config-sg-radius)# server name \<radius-conf-name>                              | Using the radius config.             |
+| (config)# aaa authentication login {default, \<list-name>} group \<group-name> local | Allow that group and local users in. |
 
 
 ### TACACS+
 
-| Command                                                     | Description                          |
-|:------------------------------------------------------------|:-------------------------------------|
-| (config)# username <user> password <pass>                   | Local backup user.                   |
-| (config)# aaa new-model                                     | Enable aaa services.                 |
-| (config)# tacacs server <tacacs-conf-name>                  | Add and define TACACS conf.          |
-| (config-server-tacacs)# address ipv4 <host>                 |                                      |
-| (config-server-tacacs)# [port <port>]                       |                                      |
-| (config-server-tacacs)# key <key>                           |                                      |
-| (config)# aaa group server tacacs+ <group-name>             | Multiple possible.                   |
-| (config-sg-tacacs+)# server name <tacacs-conf-name>         |                                      |
-| (config)# aaa authentication login group <group-name> local | Allow that group and local users in. |
+| Command                                                                          | Description                          |
+|:---------------------------------------------------------------------------------|:-------------------------------------|
+| (config)# username \<user> password \<pass>                                      | Local backup user.                   |
+| (config)# aaa new-model                                                          | Enable aaa services.                 |
+| (config)# tacacs server \<tacacs-conf-name>                                      | Add and define TACACS conf.          |
+| (config-server-tacacs)# address ipv4 \<host>                                     |                                      |
+| (config-server-tacacs)# [port \<port>]                                           |                                      |
+| (config-server-tacacs)# key \<key>                                               |                                      |
+| (config)# aaa group server tacacs+ \<group-name>                                 | Multiple possible.                   |
+| (config-sg-tacacs+)# server name \<tacacs-conf-name>                             |                                      |
+| (config)# aaa authentication login {default, \<list-name>} group \<group-name> local | Allow that group and local users in. |
 
 
 ### Syslog
 
-| Command                      | Description                                    |
-|:-----------------------------|:-----------------------------------------------|
-| # logging 10.20.30.40        | Log to this syslog server (name or ip)         |
-| # logging trap informational | Only log messages with min. informational sev. |
-
-service sequence-number | Needed for seqence number in syslog messages
-service time stamps log [datetime, log] | Needed for date and time in syslog messages
+| Command                                      | Description                                    |
+|:---------------------------------------------|:-----------------------------------------------|
+| (config)# logging 10.20.30.40                | Log to this syslog server (name or ip)         |
+| (config)# logging trap informational         | Only log messages with min. informational sev. |
+| (config)# service sequence-numbers           | Needed for sequence number in syslog messages  |
+| (config)# service timestamps log {datetime, uptime} | Needed for date and time in syslog messages |
 
 | Command        | Description                         |
 |:---------------|:------------------------------------|
@@ -738,8 +750,8 @@ service time stamps log [datetime, log] | Needed for date and time in syslog mes
 |:--------------------------------------------------|:-----------------------------|
 | (config)# snmp-server contact admin@example.com   | Contact email                |
 | (config)# snmp-server location RZ-Hamburg         | Where is the device          |
-| (config)# snmp-server community <string> [ro, rw] | Add community                |
-| (config)# snmp-server host 10.20.30.40 <string>   | SNMP notifications recipient |
+| (config)# snmp-server community \<string> [ro, rw] | Add community               |
+| (config)# snmp-server host 10.20.30.40 \<string>  | SNMP notifications recipient |
 
 | Command               | Description |
 |:----------------------|:------------|
@@ -753,8 +765,8 @@ service time stamps log [datetime, log] | Needed for date and time in syslog mes
 
 | Command                        | Description                                                     |
 |:-------------------------------|:----------------------------------------------------------------|
-| # [no] cdp run                 | Enables cdp globaly and on all interfaces (default)             |
-| # (config-if)# [no] cdp enable | Enable cdp on an interface                                      |
+| (config)# [no] cdp run         | Enables cdp globaly and on all interfaces (default)             |
+| (config-if)# [no] cdp enable   | Enable cdp on an interface                                      |
 | # show cdp neighbors [detail]  | List connected cisco devices (name, local/remote port, [ip] ..) |
 | # show cdp entry *             |                                                                 |
 
@@ -762,9 +774,9 @@ service time stamps log [datetime, log] | Needed for date and time in syslog mes
 
 | Command                         | Description                                  |
 |:--------------------------------|:---------------------------------------------|
-| # [no] lldp run                 | Enables lldp globaly and on all interfaces   |
+| (config)# [no] lldp run         | Enables lldp globaly and on all interfaces   |
 | (config-if)# [no] lldp transmit | Enable lldp packet transmission on interface |
-| (config-if)# [no] lddp receive  | Enable lldp packet reception on interace     |
+| (config-if)# [no] lldp receive  | Enable lldp packet reception on interface    |
 
 
 ## PPP
@@ -772,7 +784,7 @@ service time stamps log [datetime, log] | Needed for date and time in syslog mes
 | Command                                                   | Description                                       |
 |:----------------------------------------------------------|:--------------------------------------------------|
 | (config)# username fnord password pass                    | Create users for pap auth.                        |
-| (config)# inteface S0/0/0                                 |                                                   |
+| (config)# interface S0/0/0                                |                                                   |
 | (config-if)# clock rate 125000                            | Baud rate. Only on DCE cable!                     |
 | (config-if)# bandwidth 125                                | Logical speed used for routing cost calc, RSVP... |
 | (config-if)# encapsulation ppp                            | Default is HDLC                                   |
@@ -781,7 +793,7 @@ service time stamps log [datetime, log] | Needed for date and time in syslog mes
 |                                                           |                                                   |
 | (config)# hostname routy1                                 | Required for CHAP, used as chap client username   |
 | (config)# username routy2 password foobar                 | Create users for chap auth for routy2             |
-| (config)# inteface S0/0/0                                 |                                                   |
+| (config)# interface S0/0/0                                |                                                   |
 | (config-if)# no ppp authentication pap                    | Remove in favor of chap                           |
 | (config-if)# no ppp pap sent-username fnord password pass | Remove in favor of chap                           |
 | (config-if)# ppp authentication chap                      | Require remote to authenticate via chap           |
@@ -805,7 +817,7 @@ Note: When routy1 connects to routy2 it looks in it's local user database for a 
 | (config)# interface Multilink23                   | Create and configure virtual if  |
 | (config-if)# ip address 10.20.30.40 255.255.255.0 |                                  |
 | (config-if)# ppp multilink                        | Enable mlp                       |
-| (conifg-if)# ppp multilink group 23               | Make phys ifs with mlp #23 join. |
+| (config-if)# ppp multilink group 23               | Make phys ifs with mlp #23 join. |
 | (config)# interface s0/0/0                        | Configure phys ifs               |
 | (config-if)# no ip address                        | Remove ip addrs.                 |
 | (config-if)# encapsulation ppp                    |                                  |
@@ -814,11 +826,13 @@ Note: When routy1 connects to routy2 it looks in it's local user database for a 
 
 #### Troubleshooting MLP
 
-| Command            | Description   |
-|:-------------------|:--------------|
-| show ppp multilink | Physical IFs, |
+| Command              | Description                    |
+|:---------------------|:-------------------------------|
+| # show ppp multilink | Physical IFs, bundle status    |
 
 ### PPPoE
+
+PPPoE runs over an Ethernet interface.
 
 | Command                                       | Description                                                 |
 |:----------------------------------------------|:------------------------------------------------------------|
@@ -826,8 +840,9 @@ Note: When routy1 connects to routy2 it looks in it's local user database for a 
 | (config-if)# ip address negotiated            | Get IP via PPP/IPCP                                         |
 | (config-if)# encapsulation ppp                |                                                             |
 | (config-if)# dialer pool 23                   | The dialer interface is a member of one dialer pool...      |
-| (config)# interface s0/0/0                    |                                                             |
+| (config)# interface g0/1                      | Physical Ethernet interface facing the ISP                  |
 | (config-if)# no ip address                    |                                                             |
+| (config-if)# pppoe enable                     | Enable PPPoE on the physical interface                      |
 | (config-if)# pppoe-client dial-pool-number 23 | ... the pool is a group of one or more physical interfaces. |
 
 #### Troubleshooting PPPoE
@@ -842,23 +857,22 @@ Note: When routy1 connects to routy2 it looks in it's local user database for a 
 
 Note: We can run OSPF and other routing protocols through this gre tunnel, as gre supports multicast.
 
-| Command                                           | Description              |
-|:--------------------------------------------------|:-------------------------|
-| (config)# interface tunnel23                      |                          |
-| (config-if)# ip address 192.168.1.1 255.255.255.0 | transit net              |
-| (config-if)# tunnel source 10.20.30.40            | local, can be linklocal  |
-| (config-if)# tunnel destination 6.5.4.3           | remote, can be linklocal |
-
-tunnel mode gre ip
-ip mtu
+| Command                                           | Description                         |
+|:--------------------------------------------------|:------------------------------------|
+| (config)# interface tunnel 23                     |                                     |
+| (config-if)# ip address 192.168.1.1 255.255.255.0 | transit net                         |
+| (config-if)# tunnel source 10.20.30.40            | local ip or interface               |
+| (config-if)# tunnel destination 6.5.4.3           | remote ip                           |
+| (config-if)# tunnel mode gre ip                   | GRE over IPv4 (default)             |
+| (config-if)# ip mtu 1400                          | Lower the MTU to leave room for the GRE header |
 
 ### Troubleshooting GRE
 
-| Command                            | Description                                           |
-|:-----------------------------------|:------------------------------------------------------|
-| # show ip interface brief tunnel23 | Line hould be up, given a route to the destination.   |
-| # show inteface tunnel23           | Tunnel source, dest, protocol                         |
-| # show ip route                    | Should include the transit net as directly connected. |
+| Command                             | Description                                           |
+|:------------------------------------|:------------------------------------------------------|
+| # show ip interface brief tunnel 23 | Line should be up, given a route to the destination.  |
+| # show interface tunnel 23          | Tunnel source, dest, protocol                         |
+| # show ip route                     | Should include the transit net as directly connected. |
 
 
 ## RIPv2
@@ -867,44 +881,44 @@ ip mtu
 |:--------------------------------------------------------------------|:--------------------------------------------------------|
 | (config)# router rip                                                | Enable RIP and enter it's config mode                   |
 | (config-router)# version 2                                          | Set RIPv2, which is Classless                           |
-| (config-router)# network 192.168.0.0                                | Advertise connected networks which are within <net>.    |
+| (config-router)# network 192.168.0.0                                | Advertise connected networks which are within \<net>.   |
 | (config-router)# network 0.0.0.0                                    | Advertise all connected networks.                       |
-| (config-router)# timers basic <update> <invalid> <holddown> <flush> |                                                         |
+| (config-router)# timers basic \<update> \<invalid> \<holddown> \<flush> |                                                     |
 | (config-router)# no auto-summary                                    | Don't summarize a smaller subnet route in a bigger one. |
 | (config-router)# passive-interface g1/1                             | Don't send RIP updates out this interface               |
 | (config-router)# passive-interface default                          | Don't send RIP updates on any if by default             |
 | (config-router)# no passive-interface g1/2                          | Overwrite passive-interface default                     |
-| (config-router)# default information originate                      | Advertise the default route.                            |
+| (config-router)# default-information originate                      | Advertise the default route.                            |
 | (config-if)# no ip rip advertise 123                                |                                                         |
 
 ### Troubleshooting RIPv2
 
-| Command                 | Description                                              |
-|:------------------------|:---------------------------------------------------------|
-| # show ip[v6] protocols | Show rip timers, interfaces, networks,                   |
-| # show ip rip database  | Routes learned by rip, used to combile the routing table |
-| # show ip route         | Show learned routes                                      |
-| # clear ip route *      | Get rid of all routes                                    |
+| Command                 | Description                                               |
+|:------------------------|:----------------------------------------------------------|
+| # show ip[v6] protocols | Show rip timers, interfaces, networks,                    |
+| # show ip rip database  | Routes learned by rip, used to compile the routing table  |
+| # show ip route         | Show learned routes                                       |
+| # clear ip route *      | Get rid of all routes                                     |
 
 
 ## EIGRP
 
-Note: The network command enables any interface with an ip in that net to send and receive EIGRP updates. Also it enables routes to this nets to start beeing advertised.
+Note: The network command enables any interface with an ip in that net to send and receive EIGRP updates. Also it enables routes to this nets to start being advertised.
 
 | Command                                         | Description                                          |
 |:------------------------------------------------|:-----------------------------------------------------|
-| # show run &#124 section eigrp                  | Show EIGRP settings.                                 |
+| # show run &#124; section eigrp                 | Show EIGRP settings.                                 |
 | # show interfaces g1/1                          | Show configured/default bandwith and delay.          |
-| (config-if)# bandwidth <kbps>                   | Overwrite bandwidth used for eigrp metric.           |
-| (config-if)# delay <micros>                     | Overwrite deplay used for eigrp metric.              |
+| (config-if)# bandwidth \<kbps>                  | Overwrite bandwidth used for eigrp metric.           |
+| (config-if)# delay \<tens-of-micros>            | Overwrite delay used for eigrp metric (units of 10 microseconds). |
 | (config)# router eigrp 23                       | Add and conf EIGRP AS#23                             |
 | (config-router)# network 10.20.30.0 0.0.0.255   | Announce routes to 10.20.30.0/24                     |
-| (config-router)# no shutdown                    | On some iOS versions it's off by default.            |
-| (config-router)# [no] eigrp router-id <id-ip>   | Defaults to highest loopback ip                      |
+| (config-router)# no shutdown                    | On some IOS versions it's off by default.            |
+| (config-router)# [no] eigrp router-id \<id-ip>  | Defaults to highest loopback ip                      |
 | (config-router)# [no] passive-interface g1/2    | Disable EIGRP here. Ignore incoming pkgs.            |
 | (config-router)# [no] passive-interface default | Disable EIGRP on all ifs by default.                 |
-| (config-router)# maximum-paths <nr>             | Default 4, must match, number of loadbalanced paths. |
-| (config-router)# variance 4                     | Default 1, Max 4:1 variance for unequal lb.          |
+| (config-router)# maximum-paths \<nr>            | Default 4, number of loadbalanced paths.             |
+| (config-router)# variance 4                     | Default 1 (equal cost only), range 1-128. Routes with a metric up to 4x the best are used for unequal-cost load balancing. |
 | (config-router)# no auto-summary                | Don't summarize a smaller subnet route in a big one. |
 | # show ip[v6] eigrp neighbors                   | Neighbor addr, if, hold time, uptime, queued pkgs    |
 | # show ip[v6] eigrp interfaces [if-name]        | If, Number of peers, pending routes, queued pkgs     |
@@ -926,21 +940,22 @@ cost = reference bandwidth / interface bandwidth
 
 The default reference bandwith is 100Mbps. Everything faster has a cost of 1.
 
-| Command                                                        | Description                                                              |
-| :------------------------------------------------------------- | :----------------------------------------------------------------------- |
-| (config)# router ospf 1                                        | 1 is the pid, not the area.                                              |
-| (config-router)# router-id 1.2.3.4                             | Defaults to highest IPv4 on lo, then other ifs.                          |
-| (config-router)# network 10.20.30.0 0.0.0.255 area 0           | enable interfaces for ospf with matching IPs                             |
-| (config-router)# (no) passive-interface g1/1                   | Stop in- and egress ospf hello packets.                                  |
-| (config-router)# passive-interface default                     | Mark all ifs passive by default.                                         |
-| (config-router)# default-information originate (always)        | Advertise default routes into a normal area                              |
-| (config-router)# auto-cost reference-bandwidth <refbw in Mb/s> | Change reference bandwidth speed                                         |
-| (config-if)# ip ospf cost 23                                   | Overwrite interface cost to 23                                           |
-| (config-if)# bandwidth <bw in kb/s>                            | Change interface bandwidth                                               |
-| (config-if)# ip ospf hello-interval 1                          | Change the hello interval in seconds                                     |
-| (config-if)# ip ospf dead-interval 4                           | Change the dead-interval in seconds. <br>It should be 4x hello interval. |
+| Command                                                          | Description                                                              |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| (config)# router ospf 1                                          | 1 is the pid, not the area.                                              |
+| (config-router)# router-id 1.2.3.4                               | Defaults to highest IPv4 on lo, then other ifs.                          |
+| (config-router)# network 10.20.30.0 0.0.0.255 area 0             | enable interfaces for ospf with matching IPs                             |
+| (config-router)# [no] passive-interface g1/1                     | Stop in- and egress ospf hello packets.                                  |
+| (config-router)# passive-interface default                       | Mark all ifs passive by default.                                         |
+| (config-router)# default-information originate [always]          | Advertise default routes into a normal area                              |
+| (config-router)# auto-cost reference-bandwidth \<refbw in Mb/s>  | Change reference bandwidth speed                                         |
+| (config-if)# ip ospf cost 23                                     | Overwrite interface cost to 23                                           |
+| (config-if)# bandwidth \<bw in kb/s>                             | Change interface bandwidth                                               |
+| (config-if)# ip ospf hello-interval 1                            | Change the hello interval in seconds                                     |
+| (config-if)# ip ospf dead-interval 4                             | Change the dead-interval in seconds. <br>It should be 4x hello interval. |
 
 If there is any mismatch in hello and dead interval then ospf process will not be able to initiate.
+
 ### Router Types
 | Term                                     | Definition                                                                       |
 |:-----------------------------------------|:---------------------------------------------------------------------------------|
@@ -951,40 +966,40 @@ If there is any mismatch in hello and dead interval then ospf process will not b
 
 ### OSPF with ipv6 (OSPFv3)
 
-| Command                                     | Description                                        |
-|:--------------------------------------------|:---------------------------------------------------|
-| (config)# ipv6 unicast-routing              |                                                    |
-| (config)# ipv6 router ospf <pid>            |                                                    |
-| (config-router)# router-id <ipv4>           | Required if we don't have any v4 addrs configured. |
-| (config-if)# ipv6 ospf <pid> area <area id> | Required for OSPFv3.                               |
+| Command                                       | Description                                        |
+|:----------------------------------------------|:---------------------------------------------------|
+| (config)# ipv6 unicast-routing                |                                                    |
+| (config)# ipv6 router ospf \<pid>             |                                                    |
+| (config-router)# router-id \<ipv4>            | Required if we don't have any v4 addrs configured. |
+| (config-if)# ipv6 ospf \<pid> area \<area id> | Required for OSPFv3.                               |
 
-The networks command does not exist, non mentioned commands are the same.
+The network command does not exist, all other commands are the same.
 
 
 ### Troubleshooting OSPF
 
-| Command                            | Description                                                  |
-|:-----------------------------------|:-------------------------------------------------------------|
-| # show run &#124; sect ospf        |                                                              |
-| # show ip(v6) protocols            | Other protocols with lower AD?                               |
-| # show ipv6 ospf                   | reference bandwidth, router id, networks, interface per area |
-| # show ip(v6) ospf neighbor        | neighbor IDs, IPs and via interface.                         |
-| # show ip(v6) ospf neighbor detail | dr, bdr, timers, ...                                         |
-| # show interface brief             | admin down? link?                                            |
-| # show ip(v6) ospf interface brief | ospf enabled interfaces                                      |
-| # show ip(v6) ospf interface g1/1  | ospf related infos for g1/1, passive?                        |
-| # show ip(v6) route (ospf)         | ospf routes are marked O, show route ad and cost             |
+| Command                             | Description                                                  |
+|:------------------------------------|:-------------------------------------------------------------|
+| # show run &#124; sect ospf         |                                                              |
+| # show ip[v6] protocols             | Other protocols with lower AD?                               |
+| # show ipv6 ospf                    | reference bandwidth, router id, networks, interface per area |
+| # show ip[v6] ospf neighbor         | neighbor IDs, IPs and via interface.                         |
+| # show ip[v6] ospf neighbor detail  | dr, bdr, timers, ...                                         |
+| # show ip interface brief           | admin down? link?                                            |
+| # show ip[v6] ospf interface brief  | ospf enabled interfaces                                      |
+| # show ip[v6] ospf interface g1/1   | ospf related infos for g1/1, passive?                        |
+| # show ip[v6] route [ospf]          | ospf routes are marked O, show route ad and cost             |
 
 
 ## BGP
 
-Note: In other routing protocols the network statement is used to determin the interfaces over which the protocol should talk to its neighbors. In BGP it indicates only which routes should be advertised to the BGP neighbors. The network needs to match an exact route in the routing table or it will still not be announced.
+Note: In other routing protocols the network statement is used to determine the interfaces over which the protocol should talk to its neighbors. In BGP it indicates only which routes should be advertised to the BGP neighbors. The network needs to match an exact route in the routing table or it will still not be announced.
 
-| Command                                          | Description                           |
-|:-------------------------------------------------|:--------------------------------------|
-| (config)# router bgp <local-as>                  | Create routing process.               |
-| (config)# neighbor <peer-ip> remote-as <peer-as> | BGP does not auto discover neighbors. |
-| (config)# network <net> [mask <mask>]            | Advertise this network.               |
+| Command                                                         | Description                           |
+|:----------------------------------------------------------------|:--------------------------------------|
+| (config)# router bgp \<local-as>                                | Create routing process.               |
+| (config-router)# neighbor \<peer-ip> remote-as \<peer-as>       | BGP does not auto discover neighbors. |
+| (config-router)# network \<net> [mask \<mask>]                  | Advertise this network.               |
 
 | Command                           | Description                                        |
 |:----------------------------------|:---------------------------------------------------|
@@ -1025,20 +1040,21 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 
 ### Navigation
 
-| Sequence       | Function                                       |
-|:---------------|:-----------------------------------------------|
-| Ctrl-Shfit-6   | Kill many commands                             |
-| Ctrl-Shift-6 x | Move telnet session to background              |
-| Esc-B          | Ctrl-Left arrow                                |
-| Esc-F          | Ctrl-Right arrow                               |
-| Ctrl-R         | Redraw the current line                        |
-| Ctrl-U         | Erase line                                     |
-| Ctrl-W         | Delete the word left of the cursor             |
-| Ctrl-C         | Drop back to Exec, does _not_ kill processes.. |
-| Ctrl-A         | Move Cursor to the beginning of the line       |
-| Ctrl-E         | Move Cursor to the end of the line             |
-| Tab            | Autocompletion                                 |
-| ?              | Help, can be entered mostly everywhere         |
+| Sequence       | Function                                                          |
+|:---------------|:------------------------------------------------------------------|
+| Ctrl-Shift-6   | Escape/break sequence, aborts running commands (ping, traceroute) |
+| Ctrl-Shift-6 x | Move telnet session to background                                 |
+| Esc-B          | Ctrl-Left arrow                                                   |
+| Esc-F          | Ctrl-Right arrow                                                  |
+| Ctrl-R         | Redraw the current line                                           |
+| Ctrl-U         | Erase line                                                        |
+| Ctrl-W         | Delete the word left of the cursor                                |
+| Ctrl-Z         | Drop back to Exec from any config mode                            |
+| Ctrl-C         | Abort the current command / dialog, does _not_ kill processes..   |
+| Ctrl-A         | Move Cursor to the beginning of the line                          |
+| Ctrl-E         | Move Cursor to the end of the line                                |
+| Tab            | Autocompletion                                                    |
+| ?              | Help, can be entered mostly everywhere                            |
 
 
 
@@ -1052,7 +1068,7 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 | Destination MAC (DA)       | 6 bytes         | MAC of recipient                                                            |
 | Source MAC (SA)            | 6 bytes         | MAC of sender                                                               |
 | 802.1Q tag (optional)      | 4 bytes         | Optional vlan tag. Starts with 0x8100 to mark 802.1Q mode in type location. |
-| Type or Length             | 2 bytes         | Layer three type OR length if smaler then 1536 bytes.                       |
+| Type or Length             | 2 bytes         | Layer three type (if ≥ 1536) OR length (if ≤ 1500).                         |
 | Data                       | 46 - 1500 bytes | Payload                                                                     |
 | Frame check sequence (FCS) | 4 bytes         | 32 bit CRC Checksum                                                         |
 
@@ -1061,7 +1077,7 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 | Field                        | Field Length | Description                            |
 |:-----------------------------|:-------------|:---------------------------------------|
 | Version                      | 4 bits       | IP Version, always four                |
-| Internet Header Length (IHL) | 4 bits       | Length of the header                   |
+| Internet Header Length (IHL) | 4 bits       | Length of the header in 32 bit words   |
 | Service Type                 | 8 bits       | Desired QOS information (DSCP and ECN) |
 | Total Length                 | 2 bytes      | Packet length, including this header   |
 | Identification               | 2 bytes      | A unique ID                            |
@@ -1070,7 +1086,9 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 | TTL                          | 1 byte       | TTL, decreased by every router by one. |
 | Protocol                     | 1 byte       | Layer four type                        |
 | Header Checksum              | 2 bytes      |                                        |
-| Options (optional)           | 16 bytes     |                                        |
+| Source Address               | 4 bytes      | IPv4 address of the sender             |
+| Destination Address          | 4 bytes      | IPv4 address of the recipient          |
+| Options (optional)           | 0 - 40 bytes |                                        |
 | Padding                      | max. 31 bits | Pad to the nearest 32 bit boundary     |
 
 ### TCP Segment
@@ -1079,15 +1097,15 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 |:-----------------------|:-------------|:----------------------------------------------------------------------------|
 | Source Port            | 2 bytes      |                                                                             |
 | Destination Port       | 2 bytes      |                                                                             |
-| Squence Number         | 4 bytes      | Unique Number for this Segment                                              |
+| Sequence Number        | 4 bytes      | Sequence number of the first data byte in this segment                      |
 | Acknowledgement Number | 4 bytes      | Next expected sequence number, acknowledge all prior Segments.              |
-| Header Lenght          | 4 bits       | Header size in multiples of 4 bytes, sometimes also called Data Offset.     |
+| Header Length          | 4 bits       | Header size in multiples of 4 bytes, sometimes also called Data Offset.     |
 | Reserved               | 3 bits       | N/A                                                                         |
 | Flags                  | 9 bits       | Control Flags like SYN, ACK, FIN, RST and Flags for congestion control.     |
 | Window size            | 2 bytes      | bytes sender is currently willing to receive                                |
 | Checksum               | 2 bytes      | Header Checksum                                                             |
 | Urgent Pointer         | 2 bytes      | Points to the last 'urgent' byte in the Segment, used when URG flag is set. |
-| Options                | 0 - 320 bits | The Size is determined by Header length. TODO:                              |
+| Options                | 0 - 320 bits | The Size is determined by Header length.                                    |
 | Data                   | variable     |                                                                             |
 
 ### UDP Segment
@@ -1104,10 +1122,10 @@ Here I'll collect crazy default behaviors and how to fix them, I guess..
 
 ## To Sort and Misc
 
-| Command                          | Description                                   |
-|:---------------------------------|:----------------------------------------------|
-| # telnet 1.2.3.4 23              | Telnet to `1.2.3.4` using port `23`           |
-| # disconnect                     | Disconnect background telnet session          |
-| # ssh -l h.acker 1.2.3.4         | SSH to `1.2.3.4` using `h.acker` user         |
-| (config-if)# duplex {full, auto} | Set duplex mode or set it to autonegotiation. |
-| (config-if)# speed {100, auto}   | Set speed or set it to autonegotiation.       |
+| Command                                  | Description                                   |
+|:-----------------------------------------|:----------------------------------------------|
+| # telnet 1.2.3.4 23                      | Telnet to `1.2.3.4` using port `23`           |
+| # disconnect                             | Disconnect background telnet session          |
+| # ssh -l h.acker 1.2.3.4                 | SSH to `1.2.3.4` using `h.acker` user         |
+| (config-if)# duplex {full, half, auto}   | Set duplex mode or set it to autonegotiation. |
+| (config-if)# speed {10, 100, 1000, auto} | Set speed or set it to autonegotiation.       |
